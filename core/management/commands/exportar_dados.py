@@ -10,6 +10,7 @@ from django.core.management.base import BaseCommand
 
 from associados.models import Associado
 from cobrancas.models import Cobranca, Pagamento
+from core.seguranca import texto_csv
 from core.utils import hoje
 from despesas.models import Despesa
 from energia.models import FechamentoEnergia, Leitura
@@ -45,6 +46,11 @@ def formatar(valor):
         return ""
     if isinstance(valor, bool):
         return "sim" if valor else "não"
+    if isinstance(valor, str):
+        # Só texto vindo do banco (nome, contato, endereço, descrição, observação...) é protegido
+        # contra fórmula. Valores, quantidades e datas chegam como Decimal, int ou date e saem
+        # intactos: um valor negativo continua "-5.00".
+        return texto_csv(valor)
     return str(valor)
 
 

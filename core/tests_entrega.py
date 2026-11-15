@@ -36,6 +36,28 @@ class ComandosTests(TestCase):
         self.assertEqual(linhas[1][2], "Ana")
         self.assertEqual(linhas[1][6], "40.00")
 
+    def test_exportar_dados_escapa_texto_que_vira_formula(self):
+        """Texto livre sai com apóstrofo; valores e quantidades saem intactos."""
+        ana = fabrica.associado(
+            '=HYPERLINK("http://exemplo.invalid";"clique")', contato="+55 38 99999-0000", endereco="-Rua A",
+        )
+        Cobranca.objects.create(associado=ana, tipo="MENSALIDADE", competencia=date(2026, 6, 1), valor=Decimal("40"))
+        call_command("exportar_dados", "--destino", str(self.pasta), stdout=io.StringIO())
+
+        def ler(nome):
+            with (self.pasta / nome).open(encoding="utf-8-sig") as f:
+                linhas = list(csv.reader(f, delimiter=";"))
+            return [dict(zip(linhas[0], l)) for l in linhas[1:]]
+
+        associado = ler("associados.csv")[0]
+        self.assertEqual(associado["nome"], '\'=HYPERLINK("http://exemplo.invalid";"clique")')
+        self.assertEqual(associado["contato"], "'+55 38 99999-0000")
+        self.assertEqual(associado["endereco"], "'-Rua A")
+        self.assertEqual(associado["valor_mensalidade"], "40.00")
+        cobranca = ler("cobrancas.csv")[0]
+        self.assertEqual(cobranca["associado__nome"], '\'=HYPERLINK("http://exemplo.invalid";"clique")')
+        self.assertEqual(cobranca["valor"], "40.00")
+
 
 class LoginEmTodasAsTelasTests(TestCase):
     ROTAS = [

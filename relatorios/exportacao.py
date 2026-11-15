@@ -11,6 +11,7 @@ from xml.sax.saxutils import escape
 from django.utils import timezone
 
 from core.models import Configuracao
+from core.seguranca import texto_csv
 from core.utils import formatar_brl, mes_label, mes_iso
 
 from . import services
@@ -87,7 +88,9 @@ def gerar_csv(d):
     saida = io.StringIO()
     w = csv.writer(saida, delimiter=";", lineterminator="\r\n")
     w.writerow(["Relatório Financeiro"])
-    w.writerow(["Associação", d.associacao])
+    # Texto digitado no sistema (nome da associação, do associado, descrição e categoria
+    # "outra") passa por texto_csv. A última coluna, de valor, não: saldo negativo começa com "-".
+    w.writerow(["Associação", texto_csv(d.associacao)])
     w.writerow(["Regime", d.rotulo_regime])
     w.writerow(["Período", d.periodo])
     w.writerow(["Gerado em", d.gerado_em.strftime("%d/%m/%Y %H:%M")])
@@ -99,13 +102,13 @@ def gerar_csv(d):
     w.writerow(["Detalhamento das entradas"])
     w.writerow(["Data", "Associado", "Tipo", "Competência", "Valor (R$)"])
     for *campos, v in linhas_entradas(d):
-        w.writerow([*campos, valor(v)])
+        w.writerow([*map(texto_csv, campos), valor(v)])
     w.writerow(["Total de entradas", "", "", "", valor(d.resumo.entradas)])
     w.writerow([])
     w.writerow(["Detalhamento das despesas"])
     w.writerow(["Data", "Competência", "Categoria", "Descrição", "Valor (R$)"])
     for *campos, v in linhas_despesas(d):
-        w.writerow([*campos, valor(v)])
+        w.writerow([*map(texto_csv, campos), valor(v)])
     w.writerow(["Total de despesas", "", "", "", valor(d.resumo.despesas)])
     return ("﻿" + saida.getvalue()).encode("utf-8")
 

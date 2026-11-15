@@ -89,6 +89,36 @@ class ExportacaoTests(TestCase):
         self.assertIn(["05/06/2026", "Ana Souza", "Mensalidade", "mai/2026", "1.240,50"], linhas)
         self.assertIn('filename="relatorio-financeiro-pagamento-2026-06_2026-06.csv"', resp["Content-Disposition"])
 
+    def test_csv_escapa_texto_que_vira_formula_no_excel(self):
+        """Nome, descrição e categoria "outra" que começam com =, +, -, @ saem com apóstrofo."""
+        self.ana.nome = '=HYPERLINK("http://exemplo.invalid";"clique")'
+        self.ana.save()
+        Despesa.objects.create(descricao="+cmd|' /C calc'!A0", categoria="OUTRA", categoria_outra="@SOMA(1+1)",
+                               valor=Decimal("5.00"), data=date(2026, 6, 21), competencia=JUN)
+        linhas, _ = self.ler_csv(self.exportar("csv", "pagamento", "2026-06", "2026-06"))
+        self.assertIn(
+            ["05/06/2026", '\'=HYPERLINK("http://exemplo.invalid";"clique")', "Mensalidade", "mai/2026", "1.240,50"],
+            linhas,
+        )
+        self.assertIn(["21/06/2026", "jun/2026", "'@SOMA(1+1)", "'+cmd|' /C calc'!A0", "5,00"], linhas)
+        celulas = [c for l in linhas for c in l]
+        self.assertFalse([c for c in celulas if c[:1] in ("=", "+", "@")], "nenhuma célula pode começar com fórmula")
+
+    def test_csv_nao_mexe_em_valor_negativo(self):
+        """O saldo negativo começa com "-" e continua sendo número, sem apóstrofo."""
+        Despesa.objects.create(descricao="Reparo", categoria="MATERIAL", valor=Decimal("100.00"),
+                               data=date(2026, 8, 10), competencia=date(2026, 8, 1))
+        _, r = self.ler_csv(self.exportar("csv", "pagamento", "2026-08", "2026-08"))
+        self.assertEqual(r["Saldo"][1], "-100,00")
+
+    def test_csv_escapa_nome_da_associacao(self):
+        from core.models import Configuracao
+        config = Configuracao.atual()
+        config.nome_associacao = "=1+1"
+        config.save()
+        _, r = self.ler_csv(self.exportar("csv", "pagamento", "2026-06", "2026-06"))
+        self.assertEqual(r["Associação"][1], "'=1+1")
+
     def test_pdf_com_dados(self):
         resp = self.exportar("pdf", "competencia", "2026-05", "2026-07")
         self.assertEqual(resp.status_code, 200)
