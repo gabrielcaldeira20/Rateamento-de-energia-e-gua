@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block titulo %}Acesso bloqueado{% endblock %}
+{% block publico %}
+<div class="min-vh-100 d-flex align-items-center justify-content-center p-3">
+  <div class="cartao p-4 shadow-sm" style="width: 100%; max-width: 420px">
+    <div class="text-center mb-3">
+      <div class="serif fs-4 fw-semibold">Associação Alfa Serra Velha</div>
+      <div class="text-muted small">Sistema de Gestão Financeira</div>
+    </div>
+    <div class="alert alert-warning small mb-3">
+      Muitas tentativas de login com senha errada. Por segurança, o acesso deste usuário
+      a partir desta conexão está bloqueado por 15 minutos.
+    </div>
+    <a class="btn btn-outline-secondary w-100" href="{% url 'login' %}">Voltar para o login</a>
+  </div>
+</div>
+{% endblock %}

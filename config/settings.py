@@ -4,6 +4,7 @@ Tudo que muda entre desenvolvimento e produção vem de variáveis de ambiente.
 Sem DATABASE_URL, o projeto usa SQLite (apenas para desenvolvimento local).
 """
 import os
+from datetime import timedelta
 from pathlib import Path
 
 import dj_database_url
@@ -41,6 +42,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "django.contrib.humanize",
+    "axes",
     "core",
     "associados",
     "energia",
@@ -59,7 +61,31 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    # Fica por último, como pede a documentação do django-axes.
+    "axes.middleware.AxesMiddleware",
 ]
+
+# O AxesStandaloneBackend vem primeiro: ele recusa o login de quem está bloqueado
+# antes de a senha ser conferida. Vale para /login/ e para /admin/.
+AUTHENTICATION_BACKENDS = [
+    "axes.backends.AxesStandaloneBackend",
+    "django.contrib.auth.backends.ModelBackend",
+]
+
+# Limite de tentativas de login (django-axes).
+# 5 senhas erradas para o mesmo usuário vindas do mesmo IP bloqueiam esse par por 15 minutos.
+# O bloqueio é pelo par, e não só pelo usuário, para que alguém de fora não consiga
+# trancar o tesoureiro errando a senha de propósito.
+AXES_FAILURE_LIMIT = 5
+AXES_COOLOFF_TIME = timedelta(minutes=15)
+AXES_LOCKOUT_PARAMETERS = [["username", "ip_address"]]
+AXES_RESET_ON_SUCCESS = True
+# Os 15 minutos contam a partir da 5ª falha. Sem isto (padrão do django-axes 9), cada nova
+# tentativa durante o bloqueio, mesmo com a senha certa, recomeçaria a contagem.
+AXES_RESET_COOL_OFF_ON_FAILURE_DURING_LOCKOUT = False
+AXES_LOCKOUT_TEMPLATE = "registration/bloqueado.html"
+# Atrás do Caddy, REMOTE_ADDR é sempre o IP do contêiner do Caddy; o IP real vem no X-Forwarded-For.
+AXES_CLIENT_IP_CALLABLE = "core.seguranca.ip_do_cliente"
 
 ROOT_URLCONF = "config.urls"
 
