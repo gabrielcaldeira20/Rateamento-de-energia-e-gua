@@ -48,7 +48,7 @@ class FormularioTests(TestCase):
 
     def test_lista_marca_quem_esta_sem_telefone(self):
         from django.contrib.auth.models import User
-        self.client.force_login(User.objects.create_user("op", password="x"))
+        self.client.force_login(User.objects.create_user("op", password="x", is_staff=True))
         fabrica.associado("Sem Fone", contato="")
         resposta = self.client.get(reverse("associados:lista"))
         self.assertContains(resposta, "sem telefone")

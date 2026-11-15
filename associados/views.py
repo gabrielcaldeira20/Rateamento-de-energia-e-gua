@@ -1,10 +1,10 @@
 from django.contrib import messages
-from django.contrib.auth.mixins import LoginRequiredMixin
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.dateparse import parse_date as _parse_date
 from django.views import View
 
 from cobrancas.services import resumo_associado, saldos_devedores
+from core.permissoes import TesourariaRequiredMixin
 
 from . import services
 from .forms import AssociadoForm, HistoricoForm
@@ -19,7 +19,7 @@ def parse_date(texto):
         return None
 
 
-class ListaView(LoginRequiredMixin, View):
+class ListaView(TesourariaRequiredMixin, View):
     def get(self, request):
         filtros = {
             "busca": request.GET.get("busca", "").strip(),
@@ -41,7 +41,7 @@ class ListaView(LoginRequiredMixin, View):
         return [{"a": a, "saldo": saldos.get(a.pk)} for a in lista]
 
 
-class FormularioView(LoginRequiredMixin, View):
+class FormularioView(TesourariaRequiredMixin, View):
     template = "associados/form.html"
 
     def objeto(self, pk):
@@ -64,14 +64,14 @@ class FormularioView(LoginRequiredMixin, View):
         return render(request, self.template, {"form": form, "editando": pk})
 
 
-class DetalheView(LoginRequiredMixin, View):
+class DetalheView(TesourariaRequiredMixin, View):
     def get(self, request, pk):
         associado = get_object_or_404(Associado, pk=pk)
         contexto = {"a": associado, **resumo_associado(associado)}
         return render(request, "associados/detalhe.html", contexto)
 
 
-class AtivoView(LoginRequiredMixin, View):
+class AtivoView(TesourariaRequiredMixin, View):
     ativo = True
 
     def post(self, request, pk):
@@ -84,7 +84,7 @@ class AtivoView(LoginRequiredMixin, View):
 
 # ---------------------------------------------------------------- histórico de ligações
 
-class HistoricoAssociadoView(LoginRequiredMixin, View):
+class HistoricoAssociadoView(TesourariaRequiredMixin, View):
     """Linha do tempo de um associado, com inclusão de registros retroativos."""
 
     template = "associados/historico_associado.html"
@@ -117,7 +117,7 @@ class HistoricoAssociadoView(LoginRequiredMixin, View):
         return render(request, self.template, self.contexto(associado, form))
 
 
-class HistoricoEditarView(LoginRequiredMixin, View):
+class HistoricoEditarView(TesourariaRequiredMixin, View):
     template = "associados/historico_form.html"
 
     def get(self, request, pk):
@@ -142,7 +142,7 @@ class HistoricoEditarView(LoginRequiredMixin, View):
         return render(request, self.template, {"registro": registro, "form": form})
 
 
-class HistoricoExcluirView(LoginRequiredMixin, View):
+class HistoricoExcluirView(TesourariaRequiredMixin, View):
     def post(self, request, pk):
         registro = get_object_or_404(HistoricoLigacao, pk=pk)
         associado_id = registro.associado_id
@@ -155,7 +155,7 @@ class HistoricoExcluirView(LoginRequiredMixin, View):
         return redirect("associados:historico", pk=associado_id)
 
 
-class HistoricoListaView(LoginRequiredMixin, View):
+class HistoricoListaView(TesourariaRequiredMixin, View):
     """Lista geral do histórico, filtrável por associado, tipo e período."""
 
     def get(self, request):

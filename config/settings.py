@@ -153,6 +153,11 @@ LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "core:painel"
 LOGOUT_REDIRECT_URL = "login"
 
+# Quem usa o sistema: contas com is_staff (o tesoureiro é superusuário, então já tem).
+# Para dar acesso por grupo no futuro, coloque aqui o nome de um grupo do Django
+# (ex.: "Tesouraria") e crie o grupo pelo admin. Vazio = só is_staff. Ver core/permissoes.py.
+TESOURARIA_GRUPO = None
+
 SESSION_COOKIE_HTTPONLY = True
 # A sessão acaba depois de 8 horas sem uso. Como ela é renovada a cada requisição
 # (SESSION_SAVE_EVERY_REQUEST), quem está trabalhando não é deslogado no meio do expediente.

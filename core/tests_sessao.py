@@ -55,7 +55,7 @@ class CacheControlTests(TestCase):
 
 class SessaoTests(TestCase):
     def setUp(self):
-        get_user_model().objects.create_user("tesoureiro", password="senha-forte-123")
+        get_user_model().objects.create_user("tesoureiro", password="senha-forte-123", is_staff=True)
         resp = self.client.post(reverse("login"), {"username": "tesoureiro", "password": "senha-forte-123"})
         self.assertRedirects(resp, reverse("core:painel"))
         self.cookie = resp.cookies[settings.SESSION_COOKIE_NAME]
@@ -97,7 +97,7 @@ class SenhaMinimaTests(TestCase):
 
     def test_senha_antiga_curta_continua_entrando(self):
         """O validador só vale na criação/troca: quem já tem senha curta não é barrado no login."""
-        usuario = get_user_model().objects.create_user("antigo")
+        usuario = get_user_model().objects.create_user("antigo", is_staff=True)
         usuario.set_password("curta-8c")  # set_password não passa pelos validadores
         usuario.save()
         resp = self.client.post(reverse("login"), {"username": "antigo", "password": "curta-8c"})

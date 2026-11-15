@@ -1,5 +1,7 @@
 from django.urls import reverse
 
+from .permissoes import tem_acesso_tesouraria
+
 # Itens do menu lateral.
 MENU = [
     ("Painel", "core:painel", "bi-speedometer2"),
@@ -14,7 +16,8 @@ MENU = [
 
 
 def menu(request):
-    if not getattr(request, "user", None) or not request.user.is_authenticated:
+    # Conta logada sem permissão não vê o menu: todos os itens dariam "acesso negado".
+    if not getattr(request, "user", None) or not tem_acesso_tesouraria(request.user):
         return {}
     itens = []
     for rotulo, nome_url, icone in MENU:

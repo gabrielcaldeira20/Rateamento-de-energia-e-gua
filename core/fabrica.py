@@ -8,7 +8,7 @@ from associados.models import CAMPO_DO_TIPO, Associado, HistoricoLigacao
 
 
 def tesoureiro():
-    return get_user_model().objects.create_user("tesoureiro", password="senha-forte-123")
+    return get_user_model().objects.create_user("tesoureiro", password="senha-forte-123", is_staff=True)
 
 
 LIGADO_DESDE = date(2000, 1, 1)

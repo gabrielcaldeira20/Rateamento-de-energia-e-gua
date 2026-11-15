@@ -1,15 +1,15 @@
-from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import HttpResponse, HttpResponseBadRequest
 from django.shortcuts import render
 from django.views import View
 
+from core.permissoes import TesourariaRequiredMixin
 from core.utils import mes_iso, parse_mes
 
 from . import services
 from .exportacao import gerar_csv, gerar_pdf, montar
 
 
-class FinanceiroView(LoginRequiredMixin, View):
+class FinanceiroView(TesourariaRequiredMixin, View):
     def get(self, request):
         modo = request.GET.get("modo", "pagamento")
         if modo not in dict(services.MODOS):
@@ -38,7 +38,7 @@ class FinanceiroView(LoginRequiredMixin, View):
         return render(request, "relatorios/financeiro.html", contexto)
 
 
-class ExportarView(LoginRequiredMixin, View):
+class ExportarView(TesourariaRequiredMixin, View):
     """Exporta o relatório com o regime e o período selecionados na tela.
 
     /relatorios/financeiro/exportar/?formato=pdf|csv&regime=pagamento|competencia&inicio=AAAA-MM&fim=AAAA-MM

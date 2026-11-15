@@ -42,7 +42,7 @@ class ConfiguracaoTests(TestCase):
 
 class LoginTests(TestCase):
     def setUp(self):
-        self.user = get_user_model().objects.create_user("tesoureiro", password="senha-forte-123")
+        self.user = get_user_model().objects.create_user("tesoureiro", password="senha-forte-123", is_staff=True)
 
     def test_sem_sessao_redireciona_para_login(self):
         resp = self.client.get(reverse("core:painel"))

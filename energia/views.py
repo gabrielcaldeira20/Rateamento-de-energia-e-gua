@@ -3,12 +3,12 @@ from datetime import date
 from decimal import Decimal, InvalidOperation
 
 from django.contrib import messages
-from django.contrib.auth.mixins import LoginRequiredMixin
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views import View
 
 from associados.services import elegiveis_energia
 from core.models import Configuracao
+from core.permissoes import TesourariaRequiredMixin
 from core.utils import mes_atual, mes_iso
 
 from . import services
@@ -55,7 +55,7 @@ def ler_inteiro(texto):
     return valor if valor >= 0 else None
 
 
-class Passo1View(LoginRequiredMixin, View):
+class Passo1View(TesourariaRequiredMixin, View):
     template = "energia/passo1.html"
 
     def contexto(self, form):
@@ -84,7 +84,7 @@ class Passo1View(LoginRequiredMixin, View):
         return redirect("energia:passo2")
 
 
-class Passo2View(LoginRequiredMixin, View):
+class Passo2View(TesourariaRequiredMixin, View):
     """Tabela de leituras: anterior somente leitura, atual editável."""
 
     def get(self, request):
@@ -115,7 +115,7 @@ class Passo2View(LoginRequiredMixin, View):
         return redirect("energia:passo3")
 
 
-class Passo3View(LoginRequiredMixin, View):
+class Passo3View(TesourariaRequiredMixin, View):
     """Revisão: fator, perda, avisos e confirmação."""
 
     def rateio(self, conta):
@@ -152,7 +152,7 @@ class Passo3View(LoginRequiredMixin, View):
         return redirect("energia:concluido")
 
 
-class ConcluidoView(LoginRequiredMixin, View):
+class ConcluidoView(TesourariaRequiredMixin, View):
     def get(self, request):
         resultado = request.session.pop("energia_resultado", None)
         if not resultado:
@@ -163,7 +163,7 @@ class ConcluidoView(LoginRequiredMixin, View):
         return render(request, "energia/concluido.html", {"passo": 4, "r": resultado})
 
 
-class CancelarView(LoginRequiredMixin, View):
+class CancelarView(TesourariaRequiredMixin, View):
     def post(self, request):
         request.session.pop(CHAVE, None)
         return redirect("energia:passo1")

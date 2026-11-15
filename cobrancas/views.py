@@ -1,10 +1,10 @@
 from django.contrib import messages
-from django.contrib.auth.mixins import LoginRequiredMixin
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views import View
 
 from core.models import Configuracao
+from core.permissoes import TesourariaRequiredMixin
 from core.utils import formatar_brl, mes_atual, mes_iso, mes_label, parse_mes
 
 from . import services
@@ -18,7 +18,7 @@ def voltar_para_lista(request):
     return redirect(f"{reverse('cobrancas:lista')}?{filtros}" if filtros else reverse("cobrancas:lista"))
 
 
-class ListaView(LoginRequiredMixin, View):
+class ListaView(TesourariaRequiredMixin, View):
     def get(self, request):
         filtros = {
             "busca": request.GET.get("busca", "").strip(),
@@ -47,7 +47,7 @@ class ListaView(LoginRequiredMixin, View):
         return render(request, "cobrancas/lista.html", contexto)
 
 
-class PagarView(LoginRequiredMixin, View):
+class PagarView(TesourariaRequiredMixin, View):
     def post(self, request, pk):
         cobranca = get_object_or_404(Cobranca, pk=pk)
         form = PagamentoForm(request.POST)
@@ -71,7 +71,7 @@ class PagarView(LoginRequiredMixin, View):
         return voltar_para_lista(request)
 
 
-class LoteView(LoginRequiredMixin, View):
+class LoteView(TesourariaRequiredMixin, View):
     def post(self, request):
         ids = [int(i) for i in request.POST.getlist("ids") if i.isdigit()]
         if not ids:
@@ -82,7 +82,7 @@ class LoteView(LoginRequiredMixin, View):
         return voltar_para_lista(request)
 
 
-class GerarMensaisView(LoginRequiredMixin, View):
+class GerarMensaisView(TesourariaRequiredMixin, View):
     def post(self, request):
         competencia = parse_mes(request.POST.get("competencia"), mes_atual())
         r = services.gerar_mensais(competencia)
