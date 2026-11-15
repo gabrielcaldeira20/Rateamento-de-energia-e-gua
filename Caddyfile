@@ -21,6 +21,13 @@
         Strict-Transport-Security "max-age=31536000; includeSubDomains"
         X-Content-Type-Options "nosniff"
         Referrer-Policy "same-origin"
+        # De onde a pagina pode carregar coisas. O unico CDN usado e o cdn.jsdelivr.net
+        # (Bootstrap, Bootstrap Icons e Chart.js). 'unsafe-inline' em script-src ainda e
+        # necessario por causa dos <script> e onchange escritos dentro dos templates.
+        # img-src data: cobre os icones SVG embutidos no CSS do Bootstrap.
+        Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; frame-ancestors 'none'; form-action 'self'; object-src 'none'; base-uri 'self'"
+        # Recursos do navegador que o sistema nao usa ficam desligados para qualquer origem.
+        Permissions-Policy "accelerometer=(), ambient-light-sensor=(), bluetooth=(), browsing-topics=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), hid=(), magnetometer=(), microphone=(), midi=(), payment=(), screen-wake-lock=(), serial=(), usb=(), xr-spatial-tracking=()"
         -Server
     }
 

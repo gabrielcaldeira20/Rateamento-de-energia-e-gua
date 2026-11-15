@@ -72,4 +72,4 @@ class RelatorioTests(TestCase):
         self.assertNotContains(resp, "Disponível no plano Avançado")
         self.assertContains(resp, "formato=pdf&amp;regime=competencia&amp;inicio=2026-06&amp;fim=2026-06")
         self.assertContains(resp, "formato=csv&amp;regime=competencia&amp;inicio=2026-06&amp;fim=2026-06")
-        self.assertContains(resp, "chart.umd.min.js")
+        self.assertContains(resp, "chart.js@4.4.4/dist/chart.umd.js")
