@@ -60,6 +60,8 @@ MIDDLEWARE = [
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
+    # Páginas de quem está logado não ficam guardadas no navegador (Cache-Control: no-store).
+    "core.middleware.SemCacheParaLogadoMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     # Fica por último, como pede a documentação do django-axes.
     "axes.middleware.AxesMiddleware",
@@ -119,7 +121,9 @@ DATABASES = {
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
-    {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
+    # Vale para criação e troca de senha. Não é conferido no login: uma senha antiga mais
+    # curta continua entrando até o usuário trocá-la.
+    {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator", "OPTIONS": {"min_length": 12}},
     {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
@@ -150,6 +154,12 @@ LOGIN_REDIRECT_URL = "core:painel"
 LOGOUT_REDIRECT_URL = "login"
 
 SESSION_COOKIE_HTTPONLY = True
+# A sessão acaba depois de 8 horas sem uso. Como ela é renovada a cada requisição
+# (SESSION_SAVE_EVERY_REQUEST), quem está trabalhando não é deslogado no meio do expediente.
+# O cookie também some quando o navegador é fechado.
+SESSION_COOKIE_AGE = 8 * 60 * 60
+SESSION_EXPIRE_AT_BROWSER_CLOSE = True
+SESSION_SAVE_EVERY_REQUEST = True
 if not DEBUG:
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
