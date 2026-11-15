@@ -21,8 +21,25 @@ services:
   web:
     build: .
     restart: unless-stopped
-    env_file: .env
+    # So as variaveis que a aplicacao le. As do backup (RCLONE_REMOTO, HEALTHCHECK_URL)
+    # e as do Caddy (DOMINIO, ACME_EMAIL) ficam de fora do conteiner.
+    # Nome sem valor = copia o valor do .env; se a variavel nao existir no .env, ela
+    # simplesmente nao e criada no conteiner (como acontecia com o env_file).
+    # Nao use ${VAR} aqui: variavel ausente viraria texto vazio, e SECURE_SSL_REDIRECT=""
+    # desligaria o redirecionamento para HTTPS.
     environment:
+      DEBUG:
+      SECRET_KEY:
+      ALLOWED_HOSTS:
+      CSRF_TRUSTED_ORIGINS:
+      # Opcionais (ver config/settings.py); normalmente nao estao no .env.
+      SECURE_SSL_REDIRECT:
+      SECURE_HSTS_SECONDS:
+      # Usadas pelo createsuperuser do entrypoint.sh so na primeira subida.
+      # Depois que o administrador existe, podem ser apagadas do .env.
+      DJANGO_SUPERUSER_USERNAME:
+      DJANGO_SUPERUSER_EMAIL:
+      DJANGO_SUPERUSER_PASSWORD:
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
       # O banco so e acessivel pela rede interna do Docker e nao usa SSL.
       DATABASE_SSL_REQUIRE: "False"
